@@ -1,18 +1,38 @@
 /* =========================================================
-   TOKENS: light + dark neumorphism
+   TOKENS: Glassmorphism + Liquid Glass (light + dark)
    ========================================================= */
 :root {
-  --bg: #e0e5ec;
-  --text: #2d3748;
-  --muted: #5f6b7d;
+  color-scheme: light;
+  --bg: #e6ebfa; /* base color (blobs iske upar hain) */
+  --text: #1b2240;
+  --muted: #4a5578;
   --accent: #4f46e5;
   --accent-2: #7c3aed;
-  --light: #ffffff;
-  --dark: #a3b1c6;
-  --raised: 6px 6px 14px var(--dark), -6px -6px 14px var(--light);
-  --raised-sm: 3px 3px 8px var(--dark), -3px -3px 8px var(--light);
-  --inset: inset 4px 4px 9px var(--dark), inset -4px -4px 9px var(--light);
-  --radius: 20px;
+
+  /* Glass layers */
+  --glass: rgba(255, 255, 255, 0.42);
+  --glass-strong: rgba(255, 255, 255, 0.62);
+  --glass-press: rgba(255, 255, 255, 0.28);
+  --menu-bg: rgba(255, 255, 255, 0.78);
+  --edge: rgba(255, 255, 255, 0.7);
+  --blur: blur(18px) saturate(170%);
+  --btn-a: rgba(255, 255, 255, 0.7);
+  --btn-b: rgba(255, 255, 255, 0.3);
+
+  /* Purane naam (404/certification page ke CSS ke liye bhi chalte hain) */
+  --light: rgba(255, 255, 255, 0.7);
+  --dark: rgba(31, 38, 135, 0.25);
+  --raised: 0 10px 40px rgba(31, 38, 135, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 -1px 1px rgba(255, 255, 255, 0.18);
+  --raised-sm: 0 4px 18px rgba(31, 38, 135, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --inset: inset 0 2px 8px rgba(31, 38, 135, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+
+  /* Background blobs */
+  --blob-1: rgba(99, 102, 241, 0.55);
+  --blob-2: rgba(236, 72, 153, 0.36);
+  --blob-3: rgba(34, 211, 238, 0.45);
+  --blob-4: rgba(168, 85, 247, 0.42);
+
+  --radius: 28px;
   --header-h: 72px; /* header ki height. Logo isse bada na rakhein */
   --font-h: "Sora", system-ui, sans-serif;
   --font-b: "Manrope", system-ui, sans-serif;
@@ -23,13 +43,34 @@
   --logo-h: 52px;
 }
 [data-theme="dark"] {
-  --bg: #23272f;
-  --text: #e6e9ef;
-  --muted: #9aa4b5;
+  color-scheme: dark;
+  --bg: #0a0e1f;
+  --text: #eef1ff;
+  --muted: #a8b1cc;
   --accent: #8b8bff;
   --accent-2: #b18cff;
-  --light: #2f343e;
-  --dark: #181b21;
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-strong: rgba(255, 255, 255, 0.12);
+  --glass-press: rgba(0, 0, 0, 0.25);
+  --menu-bg: rgba(20, 24, 48, 0.8);
+  --edge: rgba(255, 255, 255, 0.16);
+  --btn-a: rgba(255, 255, 255, 0.16);
+  --btn-b: rgba(255, 255, 255, 0.05);
+  --light: rgba(255, 255, 255, 0.12);
+  --dark: rgba(0, 0, 0, 0.5);
+  --raised: 0 10px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 1px rgba(255, 255, 255, 0.04);
+  --raised-sm: 0 4px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --inset: inset 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --blob-1: rgba(99, 102, 241, 0.45);
+  --blob-2: rgba(236, 72, 153, 0.22);
+  --blob-3: rgba(34, 211, 238, 0.2);
+  --blob-4: rgba(168, 85, 247, 0.35);
+}
+
+/* Agar browser backdrop-filter na chalaye to glass thoda solid dikhega */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass: rgba(255, 255, 255, 0.85); --glass-strong: rgba(255, 255, 255, 0.92); }
+  [data-theme="dark"] { --glass: rgba(30, 34, 58, 0.92); --glass-strong: rgba(40, 44, 70, 0.95); }
 }
 
 /* =========================================================
@@ -51,10 +92,30 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 400 1rem/1.7 var(--font-b);
-  transition:
-    background 0.3s,
-    color 0.3s;
+  transition: background 0.3s, color 0.3s;
   overflow-x: hidden;
+}
+/* Rangeen glowing background: glass isi ke upar blur hota hai */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 38vmax at 12% 18%, var(--blob-1), transparent 62%),
+    radial-gradient(42vmax 42vmax at 88% 12%, var(--blob-2), transparent 62%),
+    radial-gradient(46vmax 46vmax at 82% 86%, var(--blob-3), transparent 62%),
+    radial-gradient(34vmax 34vmax at 10% 88%, var(--blob-4), transparent 62%);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-3%, 2%, 0) scale(1.1); }
+}
+::selection {
+  background: var(--accent);
+  color: #fff;
 }
 a {
   color: inherit;
@@ -83,7 +144,7 @@ svg {
   background: var(--accent);
   color: #fff;
   padding: 0.5rem 1rem;
-  border-radius: 10px;
+  border-radius: 999px;
   z-index: 200;
 }
 .skip:focus {
@@ -91,19 +152,39 @@ svg {
 }
 
 /* =========================================================
-   NEUMORPHIC PRIMITIVES
+   GLASS PRIMITIVES
    ========================================================= */
 .card {
-  background: var(--bg);
+  position: relative;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
   border-radius: var(--radius);
   box-shadow: var(--raised);
   padding: 1.75rem;
-  transition: box-shadow 0.3s;
+  transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+}
+/* Liquid glass kinara: upar-left chamakta, neeche-right halka */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0.04) 62%, rgba(255, 255, 255, 0.6));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  opacity: 0.8;
+}
+[data-theme="dark"] .card::before {
+  opacity: 0.45;
 }
 .inset {
-  background: var(--bg);
+  background: var(--glass-press);
   box-shadow: var(--inset);
-  border-radius: 14px;
+  border-radius: 18px;
 }
 .btn {
   display: inline-flex;
@@ -112,29 +193,35 @@ svg {
   gap: 0.5rem;
   padding: 0.8rem 1.6rem;
   border: 0;
-  border-radius: 14px;
-  background: var(--bg);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--btn-a), var(--btn-b));
   color: var(--text);
   font: 700 0.95rem var(--font-b);
   cursor: pointer;
   box-shadow: var(--raised-sm);
-  transition:
-    box-shadow 0.2s,
-    transform 0.2s,
-    color 0.2s;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: box-shadow 0.2s, transform 0.2s, color 0.2s, filter 0.2s;
 }
 .btn:hover {
   color: var(--accent);
+  transform: translateY(-2px);
 }
 .btn:active {
   box-shadow: var(--inset);
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 .btn.primary {
-  color: var(--accent);
+  color: #fff;
+  background: linear-gradient(135deg, #5b52f0, #7c3aed);
+  box-shadow: 0 8px 22px rgba(91, 82, 240, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.btn.primary:hover {
+  color: #fff;
+  filter: brightness(1.1);
 }
 .btn.sm {
-  padding: 0.45rem 1rem;
+  padding: 0.45rem 1.05rem;
   font-size: 0.85rem;
 }
 .icon-btn {
@@ -144,19 +231,21 @@ svg {
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--bg);
+  background: linear-gradient(180deg, var(--btn-a), var(--btn-b));
   color: var(--text);
   cursor: pointer;
   box-shadow: var(--raised-sm);
-  transition:
-    box-shadow 0.2s,
-    color 0.2s;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: box-shadow 0.2s, color 0.2s, transform 0.2s;
 }
 .icon-btn:hover {
   color: var(--accent);
+  transform: translateY(-2px);
 }
 .icon-btn:active {
   box-shadow: var(--inset);
+  transform: scale(0.95);
 }
 
 /* =========================================================
@@ -166,14 +255,26 @@ svg {
   position: fixed;
   inset: 0 0 auto 0;
   height: var(--header-h);
-  background: var(--bg);
   z-index: 100;
-  transition:
-    background 0.3s,
-    box-shadow 0.3s;
 }
-.header.scrolled {
-  box-shadow: 0 6px 16px -8px var(--dark);
+/* Glass bar alag layer me hai, taaki mobile menu ka blur sahi chale */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-bottom: 1px solid var(--edge);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.header.scrolled::before {
+  background: var(--glass-strong);
+  box-shadow: 0 8px 30px rgba(31, 38, 135, 0.14);
+}
+[data-theme="dark"] .header.scrolled::before {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
 }
 .nav {
   height: 100%;
@@ -196,10 +297,11 @@ svg {
   height: var(--logo-h); /* <-- logo ki height (value :root me badlein) */
   width: auto; /* ratio kharab nahi hoga */
   max-width: none;
+  border-radius: 18px; /* purane logo ke kone glass style me round dikhein */
 }
 
 /* Dark mode logo: HTML me .logo-light aur .logo-dark dono images ho
-   tabhi theme ke hisaab se badlega. Sirf ek image ho to wahi dikhti rahegi. */
+   tabhi theme ke hisaab se badlega. */
 .logo .logo-dark {
   display: none;
 }
@@ -218,19 +320,18 @@ svg {
 .menu a {
   display: block;
   padding: 0.5rem 1.1rem;
-  border-radius: 12px;
+  border-radius: 999px;
   font-weight: 700;
   color: var(--muted);
-  transition:
-    color 0.2s,
-    box-shadow 0.2s;
+  transition: color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 .menu a:hover {
   color: var(--accent);
 }
 .menu a.active {
   color: var(--accent);
-  box-shadow: var(--inset);
+  background: var(--glass-strong);
+  box-shadow: var(--raised-sm);
 }
 
 /* ---------- Header buttons ---------- */
@@ -250,9 +351,7 @@ svg {
   height: 2px;
   background: currentColor;
   border-radius: 2px;
-  transition:
-    transform 0.25s,
-    opacity 0.25s;
+  transition: transform 0.25s, opacity 0.25s;
 }
 .burger[aria-expanded="true"] span:nth-child(1) {
   transform: translateY(6px) rotate(45deg);
@@ -336,6 +435,20 @@ h1 {
   max-width: 480px;
   justify-self: center;
   overflow: visible;
+  /* Hero illustration ke andar ke rang glass jaise (SVG inhi variables ko padhta hai) */
+  --bg: rgba(255, 255, 255, 0.55);
+  --dark: rgba(60, 70, 170, 0.28);
+  --light: rgba(255, 255, 255, 0.85);
+}
+[data-theme="dark"] .hero-art {
+  --bg: rgba(255, 255, 255, 0.09);
+  --dark: rgba(0, 0, 0, 0.55);
+  --light: rgba(255, 255, 255, 0.1);
+}
+
+/* SVG ki accent lines (gradient 0-height line par nahi chalta) ko solid accent rang do */
+.hero-art [stroke="url(#acc)"] {
+  stroke: var(--accent);
 }
 
 /* Optional: purana stats/avatar card (HTML me use ho to kaam aayega) */
@@ -354,7 +467,7 @@ h1 {
   font: 800 2.6rem var(--font-h);
   color: var(--accent);
   box-shadow: var(--inset);
-  background: var(--bg);
+  background: var(--glass-press);
 }
 .stats {
   display: flex;
@@ -383,13 +496,15 @@ h1 {
   gap: 0.75rem;
 }
 .project:hover {
-  box-shadow: var(--raised-sm);
+  transform: translateY(-5px);
+  background: var(--glass-strong);
 }
 .thumb {
   height: 130px;
   display: grid;
   place-items: center;
   font-size: 3rem;
+  border-radius: 20px;
 }
 .project p {
   color: var(--muted);
@@ -403,9 +518,10 @@ h1 {
 .tags li {
   font-size: 0.78rem;
   font-weight: 700;
-  padding: 0.2rem 0.7rem;
-  border-radius: 20px;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
   color: var(--accent);
+  background: var(--glass-press);
   box-shadow: var(--inset);
 }
 .links {
@@ -426,6 +542,9 @@ h1 {
 .about p + p {
   margin-top: 1rem;
 }
+.about b {
+  color: var(--text);
+}
 .skills h3 {
   margin-bottom: 1rem;
   font-size: 1.2rem;
@@ -441,7 +560,8 @@ h1 {
   display: block;
   height: 12px;
   margin-top: 0.35rem;
-  border-radius: 10px;
+  border-radius: 999px;
+  background: var(--glass-press);
   box-shadow: var(--inset);
   position: relative;
   overflow: hidden;
@@ -451,8 +571,9 @@ h1 {
   position: absolute;
   inset: 3px auto 3px 3px;
   width: calc(var(--w) - 6px);
-  border-radius: 8px;
+  border-radius: 999px;
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 12px var(--accent);
   transform-origin: left;
   transform: scaleX(0);
   transition: transform 1s ease;
@@ -475,14 +596,23 @@ h1 {
 .form input,
 .form textarea {
   width: 100%;
-  padding: 0.85rem 1rem;
+  padding: 0.85rem 1.1rem;
   border: 0;
   color: var(--text);
   font: inherit;
   resize: vertical;
+  transition: box-shadow 0.2s, background 0.2s;
 }
-.form input::placeholder {
+.form input::placeholder,
+.form textarea::placeholder {
   color: var(--muted);
+  opacity: 0.8;
+}
+.form input:focus,
+.form textarea:focus {
+  outline: none;
+  background: var(--glass-strong);
+  box-shadow: var(--inset), 0 0 0 3px rgba(99, 102, 241, 0.4);
 }
 .form .btn {
   justify-self: start;
@@ -500,6 +630,10 @@ h1 {
 .footer {
   margin-top: 5rem;
   padding: 2rem 0;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border-top: 1px solid var(--edge);
 }
 .foot {
   display: flex;
@@ -516,6 +650,67 @@ h1 {
   display: flex;
   gap: 1rem;
 }
+/* Copyright + certification button */
+.foot-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.cert-btn {
+  white-space: nowrap; /* button ka text tutega nahi */
+}
+
+/* =========================================================
+   PRIVATE CODE POPUP
+   ========================================================= */
+.modal {
+  margin: auto; /* popup ko center me rakhne ke liye zaroori */
+  padding: 1rem;
+  max-width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+.modal::backdrop {
+  background: rgba(10, 14, 31, 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.modal[open] {
+  animation: modal-pop 0.25s ease;
+}
+@keyframes modal-pop {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+.modal-box {
+  width: min(420px, 100%);
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+.modal-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--accent);
+}
+.modal-box h3 {
+  margin-bottom: 0.5rem;
+}
+.modal-box p {
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+.modal-box .btns {
+  justify-content: center;
+}
+body:has(dialog[open]) {
+  overflow: hidden; /* popup khule to peeche page scroll na ho */
+}
 
 /* =========================================================
    RESPONSIVE
@@ -531,21 +726,21 @@ h1 {
   }
   .menu {
     position: fixed;
-    top: var(--header-h);
+    top: calc(var(--header-h) + 8px);
     left: 1rem;
     right: 1rem;
     flex-direction: column;
-    padding: 1rem;
-    background: var(--bg);
-    border-radius: var(--radius);
+    padding: 0.75rem;
+    background: var(--menu-bg);
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    border-radius: 24px;
     box-shadow: var(--raised);
+    border: 1px solid var(--edge);
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
-    transition:
-      opacity 0.25s,
-      transform 0.25s,
-      visibility 0.25s;
+    transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
   }
   .menu.open {
     opacity: 1;
@@ -576,6 +771,9 @@ h1 {
     justify-content: center;
     text-align: center;
   }
+  .foot-left {
+    justify-content: center;
+  }
 }
 
 /* Chhote phones (420px aur usse chhoti screen) */
@@ -589,6 +787,10 @@ h1 {
   .card {
     padding: 1.25rem;
   }
+  .foot-left {
+    flex-direction: column; /* chhote phone par text ke neeche button */
+    gap: 0.75rem;
+  }
 }
 
 /* Animation kam chahne wale users ke liye */
@@ -596,80 +798,11 @@ h1 {
   html {
     scroll-behavior: auto;
   }
+  body::before,
+  .modal[open] {
+    animation: none;
+  }
   * {
     transition: none !important;
   }
-}
-/* ---------- Private code popup ---------- */
-.modal {
-  margin: auto; /* reset ke baad popup ko center me rakhne ke liye zaroori */
-  padding: 1rem;
-  max-width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-}
-.modal::backdrop {
-  background: rgba(20, 24, 32, 0.55);
-  backdrop-filter: blur(3px);
-}
-.modal[open] {
-  animation: modal-pop 0.25s ease;
-}
-@keyframes modal-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.modal-box {
-  width: min(420px, 100%);
-  padding: 2rem 1.5rem;
-  text-align: center;
-}
-.modal-icon {
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 1rem;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--accent);
-}
-.modal-box h3 {
-  margin-bottom: 0.5rem;
-}
-.modal-box p {
-  color: var(--muted);
-  margin-bottom: 1.5rem;
-}
-.modal-box .btns {
-  justify-content: center;
-}
-body:has(dialog[open]) {
-  overflow: hidden; /* popup khule to peeche page scroll na ho */
-}
-.modal[open] {
-  animation: none;
-}
-/* ---------- Footer: copyright + certification button ---------- */
-.foot-left {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-}
-.cert-btn {
-  white-space: nowrap; /* button ka text tutega nahi */
-}
-.foot-left {
-  justify-content: center;
-}
-.foot-left {
-  flex-direction: column; /* chhote phone par text ke neeche button */
-  gap: 0.75rem;
 }
